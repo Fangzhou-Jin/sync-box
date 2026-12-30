@@ -1,10 +1,12 @@
 """接口测试，使用临时目录，不碰真实数据：python -m unittest"""
 import io, os, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import quote
 
 os.environ["DATA"] = tempfile.mkdtemp()
 os.environ["HOSTS"] = "127.0.0.1"
+os.environ["MIN_FREE_GB"] = "0"      # 测试结果不受本机剩余空间影响
 import app as sync
 from aiohttp.test_utils import AioHTTPTestCase
 from PIL import Image
@@ -54,6 +56,10 @@ class Api(AioHTTPTestCase):
                 self.assertEqual(await r.read(), body)
                 self.assertTrue(r.headers["Content-Disposition"].startswith("attachment"))
                 self.assertEqual(r.headers["Content-Type"], "application/octet-stream")
+
+        with self.subTest("硬盘空间不足时拒绝上传"), patch.object(sync, "MIN_FREE", float("inf")):
+            r = await c.post("/api/file", data=b"x", headers=H | {"X-Name": "full.txt"})
+            self.assertEqual(r.status, 507)
 
         with self.subTest("图片缩略图和删除"):
             buf = io.BytesIO()

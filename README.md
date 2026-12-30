@@ -37,6 +37,7 @@ cd sync-box
 | `HOSTS` | Tailscale 地址和主机名 | 允许用哪些地址打开网页，逗号分隔 |
 | `PORT` | `8190` | 端口 |
 | `DATA_DIR` | `~/sync` | 数据目录 |
+| `MIN_FREE_GB` | `20` | 硬盘剩余空间低于多少 GB 时拒绝上传，小硬盘可以调低 |
 | `IMAGE` | 自动构建 | 改用已有的、带 aiohttp 和 Pillow 的镜像 |
 
 **备份**：复制数据目录即可。`files/` 是原文件，`items.db` 是文字和记录。

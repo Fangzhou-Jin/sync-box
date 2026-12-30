@@ -14,7 +14,7 @@ PORT = int(os.environ.get("PORT", "8190"))
 HOSTS = {h.strip().lower() for h in os.environ.get("HOSTS", "127.0.0.1,localhost").split(",")}
 MAX_FILE = 500 * 1024**2
 MAX_TEXT = 200_000
-MIN_FREE = 20 * 1024**3
+MIN_FREE = float(os.environ.get("MIN_FREE_GB", "20")) * 1024**3   # 硬盘剩余低于这个数就拒绝上传
 HERE = Path(__file__).parent
 # 只有这些类型允许在浏览器里直接显示，其余一律下载（防止上传的网页文件在本站执行脚本）
 INLINE = {"image/png", "image/jpeg", "image/gif", "image/webp", "image/heic", "image/heif", "image/avif"}
