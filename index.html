@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>随手传</title>
+<meta name="apple-mobile-web-app-title" content="随手传">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--text:#000;--sub:#6c6c70;--blue:#007aff;--link:#0066d6;--mine:#0071eb;--bubble:#e9e9eb;
+--fill:rgba(118,118,128,.12);--seg:#fff;--line:rgba(60,60,67,.18);--bar:rgba(255,255,255,.78);--red:#d70015;--sheet:#f2f2f7;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--text:#fff;--sub:#98989f;--blue:#0a84ff;--link:#4da3ff;--mine:#0a6fdc;--bubble:#26262a;
+--fill:rgba(118,118,128,.24);--seg:#636366;--line:rgba(84,84,88,.6);--bar:rgba(18,18,20,.78);--red:#ff6961;--sheet:#1c1c1e;--card:#2c2c2e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+body{min-height:100dvh;display:flex;flex-direction:column}
+header,footer{position:sticky;z-index:5;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header{top:0;border-bottom:.5px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.in{max-width:760px;margin:auto}
+h1{font-size:17px;font-weight:600;margin:0 0 10px;text-align:center}
+#off{font-size:13px;color:var(--sub);text-align:center;margin:-8px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--fill);border-radius:9px;padding:2px}
+.seg button{font-size:14px;height:32px;border-radius:7px}
+.seg [aria-pressed=true]{background:var(--seg);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+main{flex:1;width:100%;max-width:792px;margin:0 auto;padding:12px 16px 20px;display:flex;flex-direction:column}
+.day{align-self:center;font-size:12px;font-weight:500;color:var(--sub);margin:14px 0 8px}
+.item{max-width:min(78%,520px);align-self:flex-start;margin:4px 0;display:flex;flex-direction:column;align-items:flex-start}
+.item.me{align-self:flex-end;align-items:flex-end}
+.b{background:var(--bubble);border-radius:19px;overflow:hidden;max-width:100%}
+.txt{padding:8px 13px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.me .txt{background:var(--mine);color:#fff}
+.txt a{color:var(--link)}.me .txt a{color:#fff}
+.pic{display:block;background:var(--bubble);line-height:0}
+.pic img{display:block;max-width:100%;max-height:340px;min-width:60px;min-height:60px;object-fit:contain}
+.file{display:flex;align-items:center;gap:11px;padding:11px 14px 11px 12px;color:inherit;text-decoration:none;width:290px;max-width:100%;text-align:left}
+.file svg{flex:none;width:34px;height:40px}
+.file div{min-width:0;flex:1}
+.fn{font-size:15px;font-weight:500;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.fs{font-size:13px;color:var(--sub);margin-top:2px}
+.meta{display:flex;align-items:center;font-size:12px;color:var(--sub);padding:0 4px;gap:4px}
+.meta button,.meta a{color:var(--link);font-size:13px;text-decoration:none;min-height:34px;padding:0 6px;display:inline-flex;align-items:center}
+.meta .del{color:var(--red)}
+.pbar{height:4px;border-radius:2px;background:var(--fill);margin-top:7px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--blue)}
+#empty{margin:auto;text-align:center;color:var(--sub);padding:40px 20px;font-size:15px;max-width:320px}
+#empty b{display:block;color:var(--text);font-size:20px;margin-bottom:6px}
+#more{align-self:center;color:var(--link);font-size:15px;min-height:44px;padding:0 16px}
+footer{bottom:0;border-top:.5px solid var(--line);padding:8px 12px calc(env(safe-area-inset-bottom) + 8px)}
+.comp{display:flex;align-items:flex-end;gap:8px}
+.rnd{flex:none;width:38px;height:38px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.rnd svg{width:19px;height:19px}
+#send{background:var(--mine);color:#fff}#send:disabled{background:var(--fill);color:var(--sub);cursor:default}
+textarea{flex:1;min-width:0;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:19px;padding:7px 14px;resize:none;height:38px;max-height:180px;line-height:22px;outline:0}
+textarea:focus{border-color:var(--blue)}
+textarea::placeholder{color:var(--sub)}
+dialog{border:0;padding:0;color:inherit}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+#ask{background:none;width:min(400px,100vw - 20px);margin:auto auto calc(env(safe-area-inset-bottom) + 10px)}
+#ask p{margin:0;padding:15px 16px;font-size:14px;color:var(--sub);text-align:center;border-bottom:.5px solid var(--line)}
+#ask div,#ask>button{background:var(--card);border-radius:14px;overflow:hidden;width:100%}
+#ask button{width:100%;height:56px;font-size:19px;color:var(--link)}
+#ask #yes{color:var(--red)}#ask #no{margin-top:8px;font-weight:600}
+@media(min-width:700px){#ask{margin:auto}}
+#view{background:#000;color:#fff;width:100vw;height:100dvh;max-width:none;max-height:none}
+#view[open]{display:flex;flex-direction:column}
+#view nav{display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 6px) 16px 6px}
+#view nav>*{color:#4da3ff;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 4px}
+#view img{flex:1;min-height:0;width:100%;object-fit:contain}
+#toast{position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:rgba(50,50,54,.95);color:#fff;font-size:15px;padding:10px 18px;border-radius:20px;max-width:88vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+#drop{position:fixed;inset:12px;z-index:8;border-radius:22px;border:3px solid var(--blue);background:var(--bar);display:grid;place-items:center;font-size:22px;font-weight:600;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>随手传</h1><div id="off" role="status" hidden>连接已断开，正在重新连接…</div>
+<div class="seg" role="group" aria-label="筛选">
+<button data-k="" aria-pressed="true">全部</button><button data-k="text" aria-pressed="false">文字</button><button data-k="image" aria-pressed="false">图片</button><button data-k="file" aria-pressed="false">文件</button></div></div></header>
+<main><button id="more" hidden>显示更早的内容</button><div id="list" style="display:contents"></div><div id="ups" style="display:contents"></div>
+<div id="empty" hidden></div></main>
+<footer><div class="in comp">
+<button class="rnd" id="plus" aria-label="添加图片或文件"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></button>
+<textarea id="t" rows="1" placeholder="文字、链接" aria-label="要同步的文字"></textarea>
+<button class="rnd" id="send" aria-label="发送" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17V3.5M4 9l6-6 6 6"/></svg></button>
+<input type="file" id="pick" multiple hidden></div></footer>
+<dialog id="ask"><div><p id="q"></p><button id="yes">删除</button></div><button id="no">取消</button></dialog>
+<dialog id="view"><nav><button id="close">完成</button><a id="save" download>存储原图</a></nav><img alt=""></dialog>
+<div id="toast" role="status"></div><div id="drop" hidden>松开即可上传</div>
+<script>
+const $=s=>document.querySelector(s),list=$('#list'),ups=$('#ups'),t=$('#t');
+let store;try{store=localStorage;store.getItem('x')}catch{store={}}
+const me=store.client||=Math.random().toString(36).slice(2)+Date.now().toString(36);
+const H={'X-Client':me};
+let kind='',limit=60,shown=new Map(),queue=[],busy=false,first=true,seq=0;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
+const FILE='<svg viewBox="0 0 34 40" aria-hidden="true"><path d="M5 1h16l12 12v22a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4z" fill="var(--card)" stroke="var(--line)"/><path d="M21 1v8a4 4 0 0 0 4 4h8" fill="none" stroke="var(--line)"/><path d="M9 21h16M9 26h16M9 31h10" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"/></svg>';
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
+async function api(u,o={}){let r;try{r=await fetch(u,{...o,headers:{...H,...o.headers}})}catch{throw Error('连不上服务器，请检查 Tailscale')}
+  if(!r.ok)throw Error(await r.text()||'出错了');return r.json()}
+async function copy(s){
+  try{if(navigator.clipboard&&isSecureContext){await navigator.clipboard.writeText(s);return toast('已拷贝')}}catch{}
+  const a=el('textarea');a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,s.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();toast(ok?'已拷贝':'拷贝失败，请长按文字选择')}
+function ask(q){return new Promise(res=>{const d=$('#ask');$('#q').textContent=q;let v=false;
+  $('#yes').onclick=()=>{v=true;d.close()};$('#no').onclick=()=>d.close();d.onclick=e=>{if(e.target==d)d.close()};d.onclose=()=>res(v);d.showModal()})}
+function linkify(box,s){let i=0;for(const m of s.matchAll(/https?:\/\/[^\s<>"'，。；！？、（）【】《》]+/g)){box.append(s.slice(i,m.index));
+  const a=el('a','',m[0]);a.href=m[0];a.target='_blank';a.rel='noopener noreferrer';box.append(a);i=m.index+m[0].length}box.append(s.slice(i))}
+function fileCard(tag,name,sub){const f=el(tag,'b file');f.innerHTML=FILE;const d=el('div');d.append(el('div','fn',name),el('div','fs',sub));f.append(d);return f}
+function view(it){const u='/api/file/'+it.id;const im=$('#view img');im.src=u;im.alt=it.name;$('#save').href=u+'?dl';$('#save').download=it.name;$('#view').showModal()}
+$('#close').onclick=()=>$('#view').close();$('#view').onclose=()=>$('#view img').removeAttribute('src');
+function render(it){
+  const e=el('div','item'+(it.client==me?' me':'')),u='/api/file/'+it.id,m=el('div','meta');
+  const dl=()=>{const a=el('a','','下载');a.href=u+'?dl';a.download=it.name;return a};
+  m.append(el('span','',it.device+' · '+new Date(it.ts*1000).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})));
+  if(it.kind=='text'){const b=el('div','b txt');linkify(b,it.text);e.append(b);const c=el('button','','拷贝');c.onclick=()=>copy(it.text);m.append(c)}
+  else if(it.kind=='image'){const b=el('button','b pic'),im=el('img');im.alt=it.name;im.src='/api/thumb/'+it.id;b.setAttribute('aria-label','查看 '+it.name);b.onclick=()=>view(it);
+    im.onload=()=>{if(stick)bottom()};im.onerror=()=>{const f=fileCard('a',it.name,size(it.size));f.href=u+'?dl';f.download=it.name;b.replaceWith(f)};b.append(im);e.append(b);m.append(dl())}
+  else{const f=fileCard('a',it.name,size(it.size));f.href=u+'?dl';f.download=it.name;e.append(f);m.append(dl())}
+  const d=el('button','del','删除');d.onclick=async()=>{if(!await ask(it.kind=='text'?'删除这条文字？所有设备上都会消失。':`删除“${it.name}”？服务器上的文件也会一起删除。`))return;
+    try{await api('/api/items/'+it.id,{method:'DELETE'});await load()}catch(x){toast(x.message)}};
+  m.append(d);e.append(m);return e}
+let stick=true;const bottom=()=>scrollTo(0,document.documentElement.scrollHeight);
+addEventListener('scroll',()=>stick=innerHeight+scrollY>document.documentElement.scrollHeight-120,{passive:true});
+async function load(){const n=++seq;let r;try{r=await api(`/api/items?limit=${limit}&kind=${kind}`)}catch{return}
+  if(n!=seq)return;const was=stick,keep=new Map(),out=[];let day='';
+  for(const it of r.items){const d=new Date(it.ts*1000),k=d.toDateString();
+    if(k!=day){day=k;const y=new Date();const today=y.toDateString();y.setDate(y.getDate()-1);
+      out.push(el('div','day',k==today?'今天':k==y.toDateString()?'昨天':d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})))}
+    const e=shown.get(it.id)||render(it);keep.set(it.id,e);out.push(e)}
+  shown=keep;list.replaceChildren(...out);$('#more').hidden=!r.more;empty(r.items.length);
+  if(was||first){bottom();first=false}}
+function empty(n){const e=$('#empty');e.hidden=n>0||ups.children.length>0;e.replaceChildren(el('b','',kind?'这里还没有内容':'还没有内容'),kind?'换一个分类看看。':'在下面输入文字，或点加号选图片和文件。你的其他设备打开这个网页就能看到。')}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;limit=60;first=true;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x==b));load()});
+$('#more').onclick=async()=>{limit+=100;stick=false;const h=document.documentElement.scrollHeight,y=scrollY;await load();scrollTo(0,y+document.documentElement.scrollHeight-h)};
+const fit=()=>{t.style.height='38px';t.style.height=Math.min(180,t.scrollHeight+2)+'px';$('#send').disabled=!t.value.trim()||sending;if(stick)bottom()};
+let sending=false;t.value=store.draft||'';t.oninput=()=>{store.draft=t.value;fit()};
+async function send(){const s=t.value;if(!s.trim()||sending)return;sending=true;fit();
+  try{await api('/api/text',{method:'POST',body:JSON.stringify({text:s}),headers:{'Content-Type':'application/json'}});if(t.value==s)t.value=store.draft='';stick=true;show('text');await load()}
+  catch(x){toast(x.message)}sending=false;fit()}
+function show(k){if(kind&&kind!=k)$('.seg [data-k=""]').click()}
+$('#send').onclick=()=>{send();t.focus()};
+t.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!=229&&matchMedia('(hover:hover) and (pointer:fine)').matches){e.preventDefault();send()}};
+$('#plus').onclick=()=>$('#pick').click();$('#pick').onchange=e=>{upload([...e.target.files]);e.target.value=''};
+function upload(fs){if(!fs.length)return;show('');for(const f of fs){const w=el('div','item me'),c=fileCard('div',f.name,'等待上传'),p=el('div','pbar'),m=el('div','meta');p.append(el('i'));c.lastChild.append(p);
+    const j={f,w,p:p.firstChild,s:c.querySelector('.fs'),m};const x=el('button','del','取消');x.onclick=()=>{j.dead=true;j.x?.abort();w.remove();load()};
+    const r=el('button','','重试');r.hidden=true;r.onclick=()=>{r.hidden=true;j.s.textContent='等待上传';queue.push(j);pump()};j.r=r;m.append(r,x);w.append(c,m);ups.append(w);queue.push(j)}
+  $('#empty').hidden=true;stick=true;bottom();pump()}
+async function pump(){if(busy)return;busy=true;let j;while(j=queue.shift()){if(j.dead)continue;
+    const err=await new Promise(res=>{const x=j.x=new XMLHttpRequest();x.open('POST','/api/file');x.setRequestHeader('X-Client',me);x.setRequestHeader('X-Name',encodeURIComponent(j.f.name));x.setRequestHeader('Content-Type','application/octet-stream');
+      x.upload.onprogress=e=>{j.p.style.width=100*e.loaded/(e.total||1)+'%';j.s.textContent=`${size(e.loaded)} / ${size(j.f.size)}`};
+      x.onload=()=>res(x.status==200?'':x.responseText||'上传失败');x.onerror=()=>res('上传中断');x.onabort=()=>res('已取消');
+      if(j.f.size>500*1048576)res('超过 500 MB，无法上传');else x.send(j.f)});
+    if(j.dead)continue;if(err){j.s.textContent=err;j.p.style.width=0;j.r.hidden=false}else{await load();j.w.remove()}}
+  busy=false}
+addEventListener('paste',e=>{const f=[...e.clipboardData.files];if(f.length){e.preventDefault();upload(f)}});
+let dn=0;const hasF=e=>[...e.dataTransfer?.types||[]].includes('Files');
+addEventListener('dragenter',e=>{if(hasF(e)){dn++;$('#drop').hidden=false}});addEventListener('dragleave',e=>{if(hasF(e)&&--dn<=0){dn=0;$('#drop').hidden=true}});
+addEventListener('dragover',e=>{if(hasF(e))e.preventDefault()});addEventListener('drop',e=>{if(hasF(e)){e.preventDefault();dn=0;$('#drop').hidden=true;upload([...e.dataTransfer.files])}});
+addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
+let es;function connect(){es?.close();es=new EventSource('/api/events');es.onmessage=()=>{$('#off').hidden=true;load()};es.onerror=()=>{$('#off').hidden=false;if(es.readyState==2)setTimeout(connect,3000)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()});
+fit();connect();
+</script>
+</body></html>

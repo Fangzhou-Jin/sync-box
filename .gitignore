@@ -1,0 +1,6 @@
+.env
+CLAUDE.local.md
+.claude/
+.venv/
+__pycache__/
+.DS_Store
