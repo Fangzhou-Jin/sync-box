@@ -64,3 +64,7 @@ DATA=/tmp/sync-box-dev .venv/bin/python app.py
 ```
 
 最后一条命令会在 http://127.0.0.1:8190 启动，数据放在临时目录。
+
+## 许可证
+
+[MIT](LICENSE)
