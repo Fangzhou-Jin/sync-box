@@ -22,7 +22,7 @@
 需要一台装有 Docker 和 [Tailscale](https://tailscale.com) 的 Linux 机器，其他设备也要连上同一个 Tailscale 网络。
 
 ```bash
-git clone git@github.com:Fangzhou-Jin/sync-box.git
+git clone https://github.com/Fangzhou-Jin/sync-box.git
 cd sync-box
 ./start.sh
 ```
